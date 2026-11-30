@@ -23,7 +23,7 @@ function fixture() {
   const claim = createInviteClaimer()
   const fetchSpy = vi.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
     expect(new Headers(init?.headers).get('Authorization')).toBe(`Bot ${BOT_TOKEN}`)
-    expect(init?.redirect).toBe('error')
+    expect(init?.redirect).toBe('manual')
     return identity(String(input).split('/').at(-1)!)
   })
   return { env, claim, pending, update, bind, prepare, fetchSpy }

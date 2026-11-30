@@ -81,7 +81,9 @@ export function createInviteClaimer() {
           const response = await fetch(`https://discord.com/api/v10/users/${discordUserId}`, {
             headers: { Authorization: `Bot ${env.DISCORD_BOT_TOKEN}` },
             signal: controller.signal,
-            redirect: 'error',
+            // Older Workers reject redirect:error before sending the request.
+            // manual never follows; the non-ok guard below rejects redirects.
+            redirect: 'manual',
           })
           if (response.status === 429) {
             const body = await response.json().catch(() => null) as { retry_after?: unknown } | null
