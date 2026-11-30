@@ -103,6 +103,18 @@ afterEach(() => {
 })
 
 describe.each<AuthKind>(['cookie', 'CLI Bearer'])('automatic username claim with an existing %s session', (kind) => {
+  it('rejects a redirected profile without claiming an invite or invalidating the session', async () => {
+    const f = await fixture(kind)
+    const fetchSpy = mockBot(() => new Response(JSON.stringify(profile(f.invitedId)), {
+      status: 302,
+      headers: { Location: 'https://untrusted.invalid/profile' },
+    }))
+    expect((await request(`/api/events/${f.event.id}`, f.auth)).status).toBe(404)
+    expect((await rows(f.event.id))[0]).toMatchObject({ discordUserId: null, claimedAt: null })
+    expect((await request('/api/auth/me', f.auth)).status).toBe(200)
+    expect(fetchSpy).toHaveBeenCalledTimes(1)
+  })
+
   it.each(['detail', 'my events', 'join', 'vote', 'my votes', 'tally', 'ICS'] as const)(
     'claims on the first %s request, without OAuth, session replacement, or a preparatory request', async (endpoint) => {
       const f = await fixture(kind)
